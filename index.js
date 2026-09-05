@@ -45,7 +45,7 @@ class MikroApi {
 			}
 		})
 		this.timer = setTimeout(() => {
-			this.connection.destroy()
+			this.connection?.destroy()
 		}, this.opts.timeout)
 		return p
 	}
@@ -64,7 +64,7 @@ class MikroApi {
 		this.connection.write('\x00')
 		clearTimeout(this.timer)
 		this.timer = setTimeout(() => {
-			this.connection.destroy()
+			this.connection?.destroy()
 		}, this.opts.timeout)
 		return p
 	}
@@ -142,7 +142,7 @@ class MikroApi {
 
 	teardown (err) {
 		clearTimeout(this.timer)
-		this.connection.destroy()
+		this.connection?.destroy()
 		delete this.connection
 		while (this.queue.length) {
 			const p = this.queue.shift()
