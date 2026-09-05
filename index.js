@@ -80,9 +80,10 @@ class MikroApi {
 			let length = this.decodeLength(this.buffer)
 			if (length < 0) return
 			let offset = length[0]
+			let wordLength = length[1]
+			if (this.buffer.length < offset + wordLength) return
 			this.buffer = this.buffer.slice(offset)
-			length = length[1]
-			if (length === 0) {
+			if (wordLength === 0) {
 				if (this.state === '!re') {
 					this.response.push(this.attributes)
 					this.attributes = null
@@ -99,10 +100,10 @@ class MikroApi {
 						}
 					}
 				}
+				continue
 			}
-			if (this.buffer.length === 0) return
-			const word = this.buffer.slice(0, length)
-			this.buffer = this.buffer.slice(length)
+			const word = this.buffer.slice(0, wordLength)
+			this.buffer = this.buffer.slice(wordLength)
 			if (word.indexOf('!') === 0) {
 				if (word === '!fatal') {
 					length = this.decodeLength(buffer)
