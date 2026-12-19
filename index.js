@@ -106,10 +106,10 @@ class MikroApi {
 			this.buffer = this.buffer.subarray(wordLength)
 			if (word.indexOf('!') === 0) {
 				if (word === '!fatal') {
-					length = this.decodeLength(buffer)
+					length = this.decodeLength(this.buffer)
 					offset = length[0]
 					length = length[1]
-					var message = this.buffer.slice(offset, offset + length)
+					var message = this.buffer.subarray(offset, offset + length).toString('utf8')
 					const p = this.queue.shift()
 					if (p) p.reject(new Error(word + ' ' + message))
 					this.close()
