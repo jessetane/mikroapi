@@ -13,7 +13,7 @@ class MikroApi {
 	constructor (opts = {}) {
 		opts.timeout = opts.timeout || 5000
 		this.opts = opts
-		this.buffer = ''
+		this.buffer = Buffer.alloc(0)
 		this.state = null
 		this.response = null
 		this.attributes = null
@@ -75,14 +75,14 @@ class MikroApi {
 	}
 
 	ondata (data) {
-		this.buffer += data
+		this.buffer = Buffer.concat([this.buffer, data])
 		while (this.buffer.length) {
 			let length = this.decodeLength(this.buffer)
 			if (length < 0) return
 			let offset = length[0]
 			let wordLength = length[1]
 			if (this.buffer.length < offset + wordLength) return
-			this.buffer = this.buffer.slice(offset)
+			this.buffer = this.buffer.subarray(offset)
 			if (wordLength === 0) {
 				if (this.state === '!re') {
 					this.response.push(this.attributes)
@@ -102,8 +102,8 @@ class MikroApi {
 				}
 				continue
 			}
-			const word = this.buffer.slice(0, wordLength)
-			this.buffer = this.buffer.slice(wordLength)
+			const word = this.buffer.subarray(0, wordLength).toString('utf8')
+			this.buffer = this.buffer.subarray(wordLength)
 			if (word.indexOf('!') === 0) {
 				if (word === '!fatal') {
 					length = this.decodeLength(buffer)
@@ -189,7 +189,6 @@ class MikroApi {
 	}
 
 	decodeLength (word) {
-		word = Buffer.from(word)
 		var length = word[0]
 		if ((length & 0x80) == 0x00) {
 			length = word[0]
