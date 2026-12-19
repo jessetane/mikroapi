@@ -151,7 +151,7 @@ class MikroApi {
 	}
 
 	encodeLength (word) {
-		var length = word.length
+		var length = Buffer.byteLength(word)
 		var buf = []
 		if (length < 0x80) {
 			buf.push(length)
