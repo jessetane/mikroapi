@@ -127,8 +127,8 @@ class MikroApi {
 					this.attributes = {}
 				}
 				if (word) {
-					const parts = word.split('=')
-					this.attributes[parts[1]] = parts[2]
+					const eq = word.indexOf('=', 1)
+					this.attributes[word.slice(1, eq)] = word.slice(eq + 1)
 				}
 			}
 		}
